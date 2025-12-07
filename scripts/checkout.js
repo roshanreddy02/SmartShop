@@ -1,26 +1,41 @@
-import {loadCart} from '../data/cart.js'
-import {renderOrderSummary} from './checkout/orderSummary.js';
-import {renderPaymentSummary} from './checkout/paymentSummary.js';
-import {loadProductsFetch} from '../data/products.js';
+// checkout.js
+import { renderOrderSummary } from './checkout/orderSummary.js';
+import { renderPaymentSummary } from './checkout/paymentSummary.js';
+import { loadProductsFetch, products } from '../data/products.js';
+import { loadCartFetch, cart } from '../data/cart.js';
 
-// import '../data/cart-class.js';
-// import '../data/backend-practice.js';
+async function loadPage() {
+  try {
+    await loadProductsFetch();  // populate products
+    console.log('Products loaded, count:', products.length);
+    
+    await loadCartFetch();      // populate cart
+    console.log('Cart loaded, items:', cart.length);
+    console.log('Cart contents:', cart);
 
-async function loadPage(){
-  try{
-    await loadProductsFetch();
+    // Make sure cart productIds match products
+    if (!cart.length) {
+      console.log('Cart is empty');
+    } else {
+      console.log('Cart has items:', cart);
+    }
 
-    const value = await new Promise((resolve,reject) => {
-      loadCart(() => {
-        resolve('value3');
-      });
-    });
-
-  } catch(error) {
-    console.log('Unexpected error. Please try again later.');
+  } catch (error) {
+    console.log('Unexpected error. Please try again later.', error);
   }
 
   renderOrderSummary();
   renderPaymentSummary();
+  updateCartItemCount();
 }
+
 loadPage();
+
+// Update the cart item count in the header
+function updateCartItemCount() {
+  const cartItemCount = cart.length;
+  const cartLink = document.querySelector('.js-checkout-items');
+  if (cartLink) {
+    cartLink.textContent = `${cartItemCount} item${cartItemCount !== 1 ? 's' : ''}`;
+  }
+}

@@ -1,7 +1,8 @@
-import {cart, addToCart} from '../data/cart.js';
-import {products, loadProducts} from '../data/products.js';
-import {formatCurrency} from './utils/money.js';
+import { cart, addToCart } from '../data/cart.js';
+import { products, loadProducts } from '../data/products.js';
+import { formatCurrency } from './utils/money.js';
 loadProducts(renderProductsGrid);
+
 function renderProductsGrid() {
   let productsHTML = '';
   const url = new URL(window.location.href);
@@ -12,18 +13,15 @@ function renderProductsGrid() {
   if (search) {
     filteredProducts = products.filter((product) => {
       let matchingKeyword = false;
-
       product.keywords.forEach((keyword) => {
         if (keyword.toLowerCase().includes(search.toLowerCase())) {
           matchingKeyword = true;
         }
       });
-
       return matchingKeyword ||
         product.name.toLowerCase().includes(search.toLowerCase());
     });
   }
-
   filteredProducts.forEach((product) => {
     productsHTML += `
       <div class="product-container">
@@ -91,13 +89,15 @@ function renderProductsGrid() {
   document.querySelector('.js-search-button')
     .addEventListener('click', () => {
       const search = document.querySelector('.js-search-bar').value;
-      window.location.href = `amazon.html?search=${search}`;
+      window.location.href = `index.html?search=${search}`;
     });
-   document.querySelector('.js-search-bar')
+
+  // Extra feature: searching by pressing "Enter" on the keyboard.
+  document.querySelector('.js-search-bar')
     .addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         const searchTerm = document.querySelector('.js-search-bar').value;
-        window.location.href = `amazon.html?search=${searchTerm}`;
+        window.location.href = `index.html?search=${searchTerm}`;
       }
     });
 }
