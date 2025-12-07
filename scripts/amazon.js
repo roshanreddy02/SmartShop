@@ -1,6 +1,7 @@
-import { cart, addToCart } from '../data/cart.js';
+import { cart, addToCart, updateCartQuantity } from '../data/cart.js';
 import { products, loadProducts } from '../data/products.js';
-import { formatCurrency } from './utils/money.js';
+import { renderAmazonHeader } from './amazon-header.js';
+renderAmazonHeader();
 loadProducts(renderProductsGrid);
 
 function renderProductsGrid() {
@@ -43,7 +44,7 @@ function renderProductsGrid() {
           ${product.getPrice()}
         </div>
         <div class="product-quantity-container">
-          <select>
+          <select class="js-quantity-selector-${product.id}">
             <option selected value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
@@ -69,35 +70,23 @@ function renderProductsGrid() {
       </div>
     `;
   });
+
   document.querySelector('.js-products-grid').innerHTML = productsHTML;
-  function updateCartQuantity() {
-    let cartQuantity = 0;
-    cart.forEach((cartItem) => {
-      cartQuantity += cartItem.quantity;
-    });
-    document.querySelector('.js-cart-quantity')
-      .innerHTML = cartQuantity;
-  }
+
   document.querySelectorAll('.js-add-to-cart')
     .forEach((button) => {
       button.addEventListener('click', () => {
         const productId = button.dataset.productId;
-        addToCart(productId);
+        const quantitySelector = document.querySelector(
+          `.js-quantity-selector-${productId}`
+        );
+        const quantity = Number(quantitySelector.value);
+        addToCart(productId, quantity);
+        renderAmazonHeader();
         updateCartQuantity();
       });
     });
-  document.querySelector('.js-search-button')
-    .addEventListener('click', () => {
-      const search = document.querySelector('.js-search-bar').value;
-      window.location.href = `index.html?search=${search}`;
-    });
 
-  // Extra feature: searching by pressing "Enter" on the keyboard.
-  document.querySelector('.js-search-bar')
-    .addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
-        const searchTerm = document.querySelector('.js-search-bar').value;
-        window.location.href = `index.html?search=${searchTerm}`;
-      }
-    });
+
+
 }
