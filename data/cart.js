@@ -11,7 +11,8 @@ export function loadFromStorage() {
 
 // Initialize cart from localStorage
 loadFromStorage();
-function saveToStorage() {
+
+export function saveToStorage() {
   localStorage.setItem('cart', JSON.stringify(cart));
 }
 export function addToCart(productId) {
@@ -75,9 +76,19 @@ export async function loadCartFetch() {
   }
 }
 
+export function updateQuantity(productId, newQuantity) {
+  let matchingItem;
 
+  cart.forEach((cartItem) => {
+    if (productId === cartItem.productId) {
+      matchingItem = cartItem;
+    }
+  });
 
+  matchingItem.quantity = newQuantity;
 
+  saveToStorage();
+}
 
 // Extra feature: make the cart empty after creating an order.
 export function resetCart() {
